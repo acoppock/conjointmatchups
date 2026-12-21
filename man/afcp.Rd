@@ -33,7 +33,7 @@ one AFCP is returned per group.}
 \item{clusters}{Optional name of the cluster column (e.g. \code{"resp_id"}) for
 cluster-robust standard errors.}
 
-\item{weights}{Optional name of a survey-weight column.}
+\item{weights}{Optional name of a survey-weight column. Unknown weight or cluster names raise an error.}
 
 \item{se_type}{Standard-error type passed to \code{estimatr::lm_robust()}. The
 default \code{NULL} lets \code{lm_robust()} choose its own default: \code{"CR2"} when
