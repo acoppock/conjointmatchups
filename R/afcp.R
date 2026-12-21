@@ -22,7 +22,7 @@
 #'   one AFCP is returned per group.
 #' @param clusters Optional name of the cluster column (e.g. `"resp_id"`) for
 #'   cluster-robust standard errors.
-#' @param weights Optional name of a survey-weight column.
+#' @param weights Optional name of a survey-weight column. Unknown weight or cluster names raise an error.
 #' @param se_type Standard-error type passed to `estimatr::lm_robust()`. The
 #'   default `NULL` lets `lm_robust()` choose its own default: `"CR2"` when
 #'   `clusters` is supplied, `"HC2"` otherwise. Set explicitly (e.g. `"stata"`)
@@ -71,6 +71,14 @@ afcp <- function(matchups, outcome = "A_wins", null_value = 0.5, by = NULL,
             is.numeric(null_value), length(null_value) == 1L,
             is.finite(null_value))
 
+  for (arg in c("weights", "clusters")) {
+    column <- if (arg == "weights") weights else clusters
+    if (!is.null(column) &&
+        (!is.character(column) || length(column) != 1L || is.na(column) ||
+         !column %in% names(matchups))) {
+      stop("`", arg, "` must name an existing column.", call. = FALSE)
+    }
+  }
   fit_one <- function(d) {
     if (!is.null(clusters) &&
         dplyr::n_distinct(d[[clusters]]) < min_clusters) {
@@ -110,7 +118,11 @@ afcp <- function(matchups, outcome = "A_wins", null_value = 0.5, by = NULL,
         n = fit$nobs,
         n_clusters = if (is.null(clusters)) NA_integer_ else fit$nclusters
       )
-    }, error = function(e) tibble::tibble())
+    }, error = function(e) {
+      warning("afcp(): a fit failed and is left out of the result: ",
+              conditionMessage(e), call. = FALSE)
+      tibble::tibble()
+    })
   }
 
   if (is.null(by)) {
@@ -118,6 +130,6 @@ afcp <- function(matchups, outcome = "A_wins", null_value = 0.5, by = NULL,
   }
   matchups |>
     dplyr::group_by(dplyr::across(dplyr::all_of(by))) |>
-    dplyr::group_modify(~ fit_one(.x)) |>
+    dplyr::group_modify(~ fit_one(.x), .keep = TRUE) |>
     dplyr::ungroup()
 }
