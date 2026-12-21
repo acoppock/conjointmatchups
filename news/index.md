@@ -3,6 +3,13 @@
 ## conjointmatchups 0.0.0.9000
 
 - [`afcp()`](https://alexandercoppock.com/conjointmatchups/reference/afcp.md)
+  stops when `weights` or `clusters` does not name a column. A
+  misspelled weight returned the unweighted estimate, and a misspelled
+  cluster returned no rows, both without a message. A fit that fails for
+  another reason (an unknown `se_type`, for example) is still left out,
+  now with a warning.
+
+- [`afcp()`](https://alexandercoppock.com/conjointmatchups/reference/afcp.md)
   no longer drops a study whose outcome has no variation (every task
   won, or every task lost). Under estimatr 2.0.1 such a fit returns an
   unnamed `NA` standard error, which made the extraction error inside

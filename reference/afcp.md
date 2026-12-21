@@ -59,7 +59,8 @@ afcp(
 
 - weights:
 
-  Optional name of a survey-weight column.
+  Optional name of a survey-weight column. Unknown weight or cluster
+  names raise an error.
 
 - se_type:
 
